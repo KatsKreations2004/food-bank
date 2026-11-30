@@ -9,7 +9,7 @@ from urllib.request import Request,urlopen
 
 from functools import wraps
 from flask import Flask,Response,abort,flash,redirect,render_template,request,session,url_for
-from pathlib import Pathlib import Path
+from pathlib import Path
 from werkzeug.exceptions import HTTPException
 from inventory_filters import parse_filters,filter_inventory,categories_for
 from offline_queue import (save_snapshot,get_snapshot,enqueue,all_queue,sync_pending,discard,
@@ -432,7 +432,7 @@ def create_node_app(bank_id,api_url='http://127.0.0.1:5000',queue_path=None,outa
             item_id=int(request.form['item_id'])
             data={}
             for field in ('quantity', 'min_level', 'max_level'):
-            raw = request.form.get(field, '').strip()
+                raw = request.form.get(field, '').strip()
                 if raw != '':
                     data[field] = int(raw)
             # Support legacy 'target' field name if template still submits it.
@@ -460,7 +460,7 @@ def create_node_app(bank_id,api_url='http://127.0.0.1:5000',queue_path=None,outa
             'min_level': min_level,
             'max_level': max_level,
         }
-        return perform('POST','/api/inventory',data,return_inventory_edit=True)
+        return perform('POST','/api/inventory',payload,return_inventory_edit=True)
 
     @app.post('/inventory/<int:item_id>/delete')
     def remove_inventory(item_id):
@@ -484,13 +484,13 @@ def create_node_app(bank_id,api_url='http://127.0.0.1:5000',queue_path=None,outa
         except (KeyError, ValueError):
             flash('Error: Supplier bank, item, and quantity must be valid whole numbers.')
             return back()
-        return perform('POST','/api/exchanges',data, success_message='Transfer request submitted.'))
+        return perform('POST','/api/exchanges',data)
 
     @app.post('/exchange/<int:exchange_id>/<action>')
     def change_exchange(exchange_id,action):
         if action not in ('approve','decline','ship','receive','cancel'):
             abort(404)
-        return perform('POST',f'/api/exchanges/{exchange_id}/{action}',, success_message=f'Exchange {action}ed.'))
+        return perform('POST',f'/api/exchanges/{exchange_id}/{action}')
 
     @app.post('/notifications/read')
     def read_notifications():
